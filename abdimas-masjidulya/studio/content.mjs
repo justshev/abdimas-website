@@ -23,6 +23,11 @@ export const dashboardQuery = `{
     label, category, title, photos[defined(image.asset->url)][]{_key, caption, date, ${image}}
   },
   "verses": *[_id == "dailyVerses"][0]{
-    title, rotation[]${verse}, dated[]{date, arab, translation, ref, source}
+    title, label, note, category, rotation[]${verse}, dated[]{date, arab, translation, ref, source}
+  },
+  "qris": *[_id == "donationQris"][0]{
+    title, description,
+    "logo": logo{"src": asset->url, alt},
+    "qrCode": qrCode{"src": asset->url, alt}
   }
 }`

@@ -29,10 +29,10 @@ const amount = (name: string, title: string) =>
     validation: (rule) => rule.required().integer().min(0).max(Number.MAX_SAFE_INTEGER),
   })
 
-const imageField = (required = false) =>
+const imageField = (required = false, name = 'image', title = 'Foto') =>
   defineField({
-    name: 'image',
-    title: 'Foto',
+    name,
+    title,
     type: 'image',
     fields: [
       defineField({
@@ -220,6 +220,9 @@ export const documents = [
     type: 'document',
     fields: [
       requiredText('title', 'Judul bagian'),
+      requiredText('label', 'Label menu slide'),
+      shortText('note', 'Keterangan di menu slide'),
+      requiredText('category', 'Kategori slide'),
       defineField({
         name: 'rotation',
         title: 'Ayat rotasi',
@@ -256,6 +259,26 @@ export const documents = [
             const dates = (entries ?? []).map((entry) => (entry as {date?: string}).date).filter(Boolean)
             return new Set(dates).size === dates.length || 'Gunakan satu ayat khusus per tanggal.'
           }),
+      }),
+    ],
+  }),
+  defineType({
+    name: 'donationQris',
+    title: 'Donasi QRIS',
+    type: 'document',
+    fields: [
+      requiredText('title', 'Judul bagian'),
+      imageField(false, 'logo', 'Logo QRIS'),
+      defineField({
+        ...imageField(false, 'qrCode', 'Kode QRIS'),
+        description: 'Unggah kode QRIS resmi yang sudah diuji dan dapat dipindai.',
+      }),
+      defineField({
+        name: 'description',
+        title: 'Keterangan di bawah kode QRIS',
+        type: 'text',
+        rows: 3,
+        validation: (rule) => rule.required().max(240),
       }),
     ],
   }),

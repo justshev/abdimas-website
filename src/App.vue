@@ -3,10 +3,11 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import {
   PhAmbulance, PhBookOpen, PhCalendarDots, PhCaretLeft, PhCaretRight, PhClock,
   PhCoins, PhCow, PhHandHeart, PhImages, PhMapPin, PhMicrophone, PhMoney,
-  PhMosque, PhPause, PhPlay, PhSpeakerHigh, PhUser, PhUsersThree,
+  PhMosque, PhPause, PhPlay, PhQrCode, PhSpeakerHigh, PhUser, PhUsersThree,
 } from '@phosphor-icons/vue';
 import {
-  BALANCES, FRIDAY_ROSTER, GALLERY, PROGRAMS, SECTION_TITLES, SITE, WEEKLY_SCHEDULE, dailyVerse,
+  BALANCES, FRIDAY_ROSTER, GALLERY, PROGRAMS, QRIS_DONATION, SECTION_TITLES, SITE,
+  WEEKLY_SCHEDULE, dailyVerse,
 } from './data.js';
 import { readDashboardContent, dashboardImageUrl } from './lib/sanity.js';
 import { WIB, jakartaDateKey } from './lib/time.js';
@@ -36,6 +37,7 @@ const programs = computed(() => content.value.programs ?? PROGRAMS);
 const gallery = computed(() => content.value.gallery ?? GALLERY);
 const photos = computed(() => gallery.value.photos ?? []);
 const verses = computed(() => content.value.verses);
+const qris = computed(() => content.value.qris ?? QRIS_DONATION);
 const localOverrides = ref({});
 const verse = computed(() => {
   const overrides = verses.value
@@ -52,10 +54,20 @@ const fridayRoles = [
   { key: 'bilal', label: 'Bilal', icon: PhUser },
 ];
 const slideIcons = {
-  ambulance: PhAmbulance, wakaf: PhMosque, qurban: PhCow, gallery: PhImages, carpet: PhCoins,
+  ambulance: PhAmbulance, wakaf: PhMosque, qurban: PhCow, gallery: PhImages,
+  verse: PhBookOpen, carpet: PhCoins,
 };
 const slides = computed(() => Object.entries(slideIcons).map(([id, icon]) => ({
-  ...(id === 'gallery' ? gallery.value : programs.value[id] ?? PROGRAMS[id]),
+  ...(id === 'gallery'
+    ? gallery.value
+    : id === 'verse'
+      ? {
+          label: verses.value?.label ?? SECTION_TITLES.verseSlideLabel,
+          note: verses.value?.note,
+          category: verses.value?.category ?? SECTION_TITLES.verseSlideCategory,
+          title: verses.value?.title ?? SECTION_TITLES.verses,
+        }
+      : programs.value[id] ?? PROGRAMS[id]),
   id,
   icon,
 })));
@@ -67,6 +79,8 @@ const photo = computed(() => photos.value[photoIndex.value] ?? photos.value[0]);
 const failedImage = ref(null);
 const image = computed(() => slide.value.id === 'gallery' ? photo.value?.image : slide.value.image);
 const slideImage = computed(() => dashboardImageUrl(image.value, asset));
+const qrisLogo = computed(() => dashboardImageUrl(qris.value.logo, asset));
+const qrisCode = computed(() => dashboardImageUrl(qris.value.qrCode, asset));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const paused = ref(reducedMotion.matches);
 let rotationTimer;
@@ -239,6 +253,14 @@ onUnmounted(() => {
                 </div>
                 <p v-if="slide.description" class="slide-description">{{ slide.description }}</p>
               </template>
+              <template v-else-if="slide.id === 'verse'">
+                <blockquote class="slide-verse" :cite="verse.source">
+                  <p class="slide-verse-arabic" dir="rtl" lang="ar">{{ verse.arab }}</p>
+                  <span class="slide-verse-rule" aria-hidden="true"><i></i></span>
+                  <p class="slide-verse-translation">“{{ verse.translation }}”</p>
+                  <footer>{{ verse.ref }}</footer>
+                </blockquote>
+              </template>
               <template v-else-if="slide.id === 'gallery'">
                 <p v-if="!photo" class="slide-description">Foto kegiatan belum tersedia.</p>
                 <template v-else>
@@ -311,16 +333,15 @@ onUnmounted(() => {
           </dl>
         </section>
 
-        <section class="info-panel verse" aria-labelledby="verse-title">
-          <header class="panel-heading"><PhBookOpen aria-hidden="true" /><h2 id="verse-title">{{ verses?.title ?? SECTION_TITLES.verses }}</h2></header>
-          <figure class="verse-body">
-            <blockquote :cite="verse.source">
-              <p class="verse-arabic" dir="rtl" lang="ar">{{ verse.arab }}</p>
-              <span class="verse-rule" aria-hidden="true"><i></i></span>
-              <p class="verse-translation">“{{ verse.translation }}”</p>
-            </blockquote>
-            <figcaption>{{ verse.ref }}</figcaption>
-          </figure>
+        <section class="info-panel qris" aria-labelledby="qris-title">
+          <header class="panel-heading"><PhQrCode aria-hidden="true" /><h2 id="qris-title">{{ qris.title }}</h2></header>
+          <div class="qris-body">
+            <img v-if="qrisLogo" class="qris-logo" :src="qrisLogo" :alt="qris.logo?.alt || 'QRIS'" />
+            <strong v-else class="qris-wordmark">QRIS</strong>
+            <img v-if="qrisCode" class="qris-code" :src="qrisCode" :alt="qris.qrCode?.alt || 'Kode donasi QRIS'" />
+            <div v-else class="qris-empty"><PhQrCode aria-hidden="true" /><span>Kode QRIS belum diunggah</span></div>
+            <p>{{ qris.description }}</p>
+          </div>
         </section>
 
         <section class="info-panel finances" aria-labelledby="finances-title">

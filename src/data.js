@@ -74,12 +74,19 @@ export const GALLERY = {
   photos: [],
 };
 
+export const QRIS_DONATION = {
+  title: 'Scan Donasi QRIS',
+  description: 'Arahkan kamera ponsel ke kode QRIS untuk berdonasi melalui aplikasi pembayaran Anda.',
+};
+
 export const SECTION_TITLES = {
   schedule: 'Jadwal\nKegiatan Rutin',
   scheduleSubtitle: 'Pengajian / Kajian Mingguan Masjid',
   friday: 'Jadwal Khatib &\nSholat Jumat',
   finances: 'Saldo Keuangan',
   verses: 'Ayat Hari Ini',
+  verseSlideLabel: 'Ayat Hari Ini',
+  verseSlideCategory: 'Renungan Hari Ini',
 };
 
 export const DAILY_VERSES = [

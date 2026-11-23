@@ -6,7 +6,7 @@ import {documents, schemaTypes} from './schemaTypes'
 
 export default defineConfig({
   name: 'default',
-  title: 'Konten Masjid Al-Falah',
+  title: 'Konten Masjid Ulya',
   projectId,
   dataset,
   plugins: [

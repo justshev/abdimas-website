@@ -10,6 +10,7 @@ import {
   FRIDAY_ROSTER,
   GALLERY,
   PROGRAMS,
+  QRIS_DONATION,
   SECTION_TITLES,
   SITE,
   WEEKLY_SCHEDULE,
@@ -46,9 +47,12 @@ async function seed() {
     singleton('gallery', {...GALLERY, photos: keyed('photo', GALLERY.photos)}),
     singleton('dailyVerses', {
       title: SECTION_TITLES.verses,
+      label: SECTION_TITLES.verseSlideLabel,
+      category: SECTION_TITLES.verseSlideCategory,
       rotation: keyed('verse', DAILY_VERSES),
       dated: keyed('datedVerse', Object.entries(dated).map(([date, verse]) => ({date, ...verse}))),
     }),
+    singleton('donationQris', QRIS_DONATION),
   ]
 
   const assetSources = [...Object.values(programs), ...GALLERY.photos]
@@ -68,7 +72,8 @@ async function seed() {
     drafts: ids.map((id) => `drafts.${id}`),
   }))
   const pending = documents.filter(({_id}) => !existing.has(_id) && !existing.has(`drafts.${_id}`))
-  if (!pending.length) {
+  const verseDocuments = ['dailyVerses', 'drafts.dailyVerses'].filter((id) => existing.has(id))
+  if (!pending.length && !verseDocuments.length) {
     console.log('Dokumen sudah ada. Tidak ada konten yang ditimpa.')
     return
   }
@@ -95,6 +100,14 @@ async function seed() {
 
   const transaction = client.transaction()
   for (const document of pending) transaction.createIfNotExists(document)
+  for (const id of verseDocuments) {
+    transaction.patch(id, (patch) =>
+      patch.setIfMissing({
+        label: SECTION_TITLES.verseSlideLabel,
+        category: SECTION_TITLES.verseSlideCategory,
+      }),
+    )
+  }
   await transaction.commit({visibility: 'sync'})
 
   const published = await client.fetch(dashboardQuery, {}, {perspective: 'published'})
@@ -106,13 +119,14 @@ async function seed() {
     programs: 'programs',
     gallery: 'gallery',
     verses: 'dailyVerses',
+    qris: 'donationQris',
   }
   for (const [key, id] of Object.entries(expected)) {
     if (pending.some((doc) => doc._id === id) && !published[key]) {
       throw new Error(`Dokumen ${id} belum muncul dalam kueri publik.`)
     }
   }
-  console.log(`${pending.length} dokumen tersedia melalui kueri publik. ${documents.length - pending.length} dokumen yang sudah ada dilewati.`)
+  console.log(`${pending.length} dokumen dibuat dan ${verseDocuments.length} dokumen ayat dilengkapi tanpa menimpa isi yang ada.`)
 }
 
 seed().catch((error) => {

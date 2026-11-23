@@ -223,7 +223,7 @@ svg { flex-shrink: 0; }
 .slide-arrow:hover { background: #fff; }
 .slide-arrow:focus-visible { outline-color: #ffe098; }
 
-.slide-menu { display: grid; grid-template-columns: 1.12fr 1fr 1fr 1fr 1.14fr; gap: calc(5 * var(--u)); margin-top: calc(8 * var(--u)); }
+.slide-menu { display: grid; grid-template-columns: 1.12fr 1fr 1fr 1fr 1fr 1.14fr; gap: calc(5 * var(--u)); margin-top: calc(8 * var(--u)); }
 .slide-tab {
   display: flex;
   align-items: center;
@@ -290,23 +290,20 @@ svg { flex-shrink: 0; }
 .finances .panel-row dt span { overflow-wrap: anywhere; }
 .finances .panel-row dd { color: #10472b; font-size: calc(20 * var(--u)); font-weight: 800; letter-spacing: -.033em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .finances small { display: block; color: var(--ink-muted); font-size: .78em; font-weight: 600; }
-.verse-body {
-  position: relative;
-  isolation: isolate;
-  flex: 1;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  padding: calc(15 * var(--u)) calc(14 * var(--u));
-  text-align: center;
-}
-.verse-body::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: calc(54 * var(--u)); background: url('/siluet-masjid.svg') repeat-x bottom center / auto 100%; opacity: .11; }
-.verse-arabic { font-family: Amiri, serif; color: #0d4d30; font-size: calc(32 * var(--u)); font-weight: 400; line-height: 1.38; }
-.verse-rule { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--u)); margin: calc(9 * var(--u)) auto; }
-.verse-rule::before, .verse-rule::after { content: ''; width: 23%; height: 1px; background: #ad9858; }
-.verse-rule i { display: block; width: calc(8 * var(--u)); height: calc(8 * var(--u)); border: 1px solid #8c6e25; transform: rotate(45deg); }
-.verse-translation { font-size: calc(15.5 * var(--u)); line-height: 1.42; font-weight: 600; }
-.verse figcaption { margin-top: calc(10 * var(--u)); padding: calc(4 * var(--u)) calc(13 * var(--u)); border-radius: 4em; background: #e1f0dd; color: #17452b; font-size: calc(13.5 * var(--u)); line-height: 1.3; font-weight: 800; }
+.slide-verse { max-width: calc(610 * var(--u)); }
+.slide-verse-arabic { font-family: Amiri, serif; color: #fff8dc; font-size: calc(36 * var(--u)); font-weight: 400; line-height: 1.35; }
+.slide-verse-rule { display: flex; align-items: center; gap: calc(6 * var(--u)); width: min(78%, calc(390 * var(--u))); margin: calc(7 * var(--u)) 0 calc(9 * var(--u)); }
+.slide-verse-rule::before, .slide-verse-rule::after { content: ''; flex: 1; height: 1px; background: #e6cb78; }
+.slide-verse-rule i { display: block; width: calc(8 * var(--u)); height: calc(8 * var(--u)); border: 1px solid #f6e1a1; transform: rotate(45deg); }
+.slide-verse-translation { max-width: 38em; font-size: calc(17 * var(--u)); line-height: 1.42; font-weight: 600; }
+.slide-verse footer { width: fit-content; margin-top: calc(10 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); border-radius: 4em; background: #e9f3e8; color: #12482e; font-size: calc(13 * var(--u)); font-weight: 800; }
+.qris-body { flex: 1; display: grid; grid-template-columns: minmax(70px, .7fr) minmax(105px, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: calc(8 * var(--u)) calc(13 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); }
+.qris-logo { grid-column: 1; max-width: 100%; max-height: calc(48 * var(--u)); object-fit: contain; justify-self: center; }
+.qris-wordmark { grid-column: 1; color: #154f33; font-size: calc(30 * var(--u)); font-weight: 800; letter-spacing: -.05em; justify-self: center; }
+.qris-code { grid-column: 2; grid-row: 1 / 3; width: min(100%, calc(172 * var(--u))); aspect-ratio: 1; object-fit: contain; justify-self: center; border: 1px solid #c3d4c8; border-radius: calc(10 * var(--u)); background: #fff; }
+.qris-empty { grid-column: 2; grid-row: 1 / 3; display: grid; place-items: center; align-content: center; gap: calc(7 * var(--u)); width: min(100%, calc(172 * var(--u))); aspect-ratio: 1; padding: calc(12 * var(--u)); border: 1px dashed #6c947c; border-radius: calc(10 * var(--u)); background: #edf4ef; color: #315b43; text-align: center; font-size: calc(12 * var(--u)); line-height: 1.3; font-weight: 700; }
+.qris-empty svg { width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
+.qris-body > p { grid-column: 1; align-self: start; color: #294d3a; font-size: calc(13.5 * var(--u)); line-height: 1.38; text-align: center; }
 
 .footer {
   grid-area: footer;
