@@ -4,7 +4,7 @@ import {visionTool} from '@sanity/vision'
 import {dataset, projectId} from './content.mjs'
 import {documents, schemaTypes} from './schemaTypes'
 
-// hahaa
+// hahaaa
 export default defineConfig({
   name: 'default',
   title: 'Konten Masjid Ulya',
