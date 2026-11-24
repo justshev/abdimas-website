@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'Masjid Ulya Almasykirii',
-  location: 'Bekasi',
+  location: 'Jatirangga - Bekasi',
   pageTitle: 'Masjid Ulya Almasykirii | Layar Digital',
   heading: 'Portal Informasi Masjid',
   footer: 'Mari makmurkan masjid dengan ilmu, ibadah, dan kepedulian bersama.',

@@ -79,7 +79,6 @@ const photo = computed(() => photos.value[photoIndex.value] ?? photos.value[0]);
 const failedImage = ref(null);
 const image = computed(() => slide.value.id === 'gallery' ? photo.value?.image : slide.value.image);
 const slideImage = computed(() => dashboardImageUrl(image.value, asset));
-const qrisLogo = computed(() => dashboardImageUrl(qris.value.logo, asset));
 const qrisCode = computed(() => dashboardImageUrl(qris.value.qrCode, asset));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const paused = ref(reducedMotion.matches);
@@ -187,10 +186,10 @@ onUnmounted(() => {
   <div class="dashboard">
     <header class="masthead">
       <div class="identity">
-        <PhMosque class="identity-mark" weight="fill" aria-hidden="true" />
+        <img class="identity-mark" :src="asset('logo-masjid-transparan.png')" alt="Logo masjid" />
         <div>
-          <h1>{{ site.heading }}</h1>
-          <p><PhMapPin weight="fill" aria-hidden="true" /> {{ site.name }} · {{ site.location }}</p>
+          <h1>{{ SITE.name }}</h1>
+          <p><PhMapPin weight="fill" aria-hidden="true" /> {{ SITE.location }}</p>
         </div>
       </div>
       <div class="date-time">
@@ -290,19 +289,6 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div class="slide-menu" role="group" aria-label="Pilih slide">
-          <button
-            v-for="(item, index) in slides"
-            :key="item.id"
-            class="slide-tab"
-            type="button"
-            :aria-pressed="activeIndex === index"
-            @click="selectSlide(index)"
-          >
-            <component :is="item.icon" weight="duotone" aria-hidden="true" />
-            <span><strong>{{ item.label }}</strong><small v-if="item.note">{{ item.note }}</small></span>
-          </button>
-        </div>
         <div class="carousel-status">
           <span class="slide-dots" :aria-label="`Slide ${activeIndex + 1} dari ${slides.length}`" role="img">
             <span v-for="(_, index) in slides" :key="index" :class="{ current: activeIndex === index }"></span>
@@ -336,11 +322,8 @@ onUnmounted(() => {
         <section class="info-panel qris" aria-labelledby="qris-title">
           <header class="panel-heading"><PhQrCode aria-hidden="true" /><h2 id="qris-title">{{ qris.title }}</h2></header>
           <div class="qris-body">
-            <img v-if="qrisLogo" class="qris-logo" :src="qrisLogo" :alt="qris.logo?.alt || 'QRIS'" />
-            <strong v-else class="qris-wordmark">QRIS</strong>
             <img v-if="qrisCode" class="qris-code" :src="qrisCode" :alt="qris.qrCode?.alt || 'Kode donasi QRIS'" />
-            <div v-else class="qris-empty"><PhQrCode aria-hidden="true" /><span>Kode QRIS belum diunggah</span></div>
-            <p>{{ qris.description }}</p>
+            <div v-else class="qris-empty"><PhQrCode aria-hidden="true" /><span>Foto QRIS belum diunggah</span></div>
           </div>
         </section>
 
