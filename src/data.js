@@ -1,7 +1,7 @@
 export const SITE = {
-  name: 'Masjid Al-Falah',
+  name: 'Masjid Ulya Almasykirii',
   location: 'Bekasi',
-  pageTitle: 'Masjid Al-Falah | Layar Digital',
+  pageTitle: 'Masjid Ulya Almasykirii | Layar Digital',
   heading: 'Portal Informasi Masjid',
   footer: 'Mari makmurkan masjid dengan ilmu, ibadah, dan kepedulian bersama.',
   // Jadwal, petugas, dan nominal berikut berasal dari contoh desain.
