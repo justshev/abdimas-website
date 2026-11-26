@@ -54,13 +54,11 @@ const fridayRoles = [
   { key: 'bilal', label: 'Bilal', icon: PhUser },
 ];
 const slideIcons = {
-  ambulance: PhAmbulance, wakaf: PhMosque, qurban: PhCow, gallery: PhImages,
+  ambulance: PhAmbulance, wakaf: PhMosque, qurban: PhCow,
   verse: PhBookOpen, carpet: PhCoins,
 };
 const slides = computed(() => Object.entries(slideIcons).map(([id, icon]) => ({
-  ...(id === 'gallery'
-    ? gallery.value
-    : id === 'verse'
+  ...(id === 'verse'
       ? {
           label: verses.value?.label ?? SECTION_TITLES.verseSlideLabel,
           note: verses.value?.note,
@@ -77,12 +75,17 @@ const slide = computed(() => slides.value[activeIndex.value]);
 const photoIndex = ref(-1);
 const photo = computed(() => photos.value[photoIndex.value] ?? photos.value[0]);
 const failedImage = ref(null);
-const image = computed(() => slide.value.id === 'gallery' ? photo.value?.image : slide.value.image);
+const image = computed(() => slide.value.image);
 const slideImage = computed(() => dashboardImageUrl(image.value, asset));
+const galleryImage = computed(() => dashboardImageUrl(photo.value?.image, asset));
+const galleryVisible = ref(false);
+const failedGalleryImage = ref(null);
 const qrisCode = computed(() => dashboardImageUrl(qris.value.qrCode, asset));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const paused = ref(reducedMotion.matches);
 let rotationTimer;
+let galleryTimer;
+let photoTimer;
 let refreshTimer;
 let clockTimer;
 let contentRequest;
@@ -94,9 +97,19 @@ function rotatePhoto() {
 
 function selectSlide(index) {
   const nextIndex = (index + slides.value.length) % slides.value.length;
-  if (slides.value[nextIndex].id === 'gallery' && nextIndex !== activeIndex.value) rotatePhoto();
   activeIndex.value = nextIndex;
   scheduleRotation();
+}
+
+function showGallery() {
+  galleryVisible.value = true;
+  rotatePhoto();
+  photoTimer = setInterval(rotatePhoto, 10_000);
+  galleryTimer = setTimeout(() => {
+    galleryVisible.value = false;
+    clearInterval(photoTimer);
+    galleryTimer = setTimeout(showGallery, 30_000);
+  }, 30_000);
 }
 
 function scheduleRotation() {
@@ -160,13 +173,15 @@ watch(paused, scheduleRotation);
 watch(dateKey, loadVerseOverrides);
 watch(() => site.value.pageTitle, (title) => { document.title = title; });
 watch(slideImage, () => { failedImage.value = null; });
+watch(galleryImage, () => { failedGalleryImage.value = null; });
 watch(photos, (items) => {
   if (!items.length) photoIndex.value = -1;
-  else if (slide.value.id === 'gallery' && !items[photoIndex.value]) photoIndex.value = 0;
+  else if (photoIndex.value >= items.length) photoIndex.value = 0;
 });
 
 onMounted(() => {
   scheduleRotation();
+  galleryTimer = setTimeout(showGallery, 30_000);
   refreshDashboard();
   clockTimer = setInterval(() => (now.value = new Date()), 1000);
   refreshTimer = setInterval(refreshDashboard, 60_000);
@@ -174,6 +189,8 @@ onMounted(() => {
 });
 onUnmounted(() => {
   clearTimeout(rotationTimer);
+  clearTimeout(galleryTimer);
+  clearInterval(photoTimer);
   clearInterval(clockTimer);
   clearInterval(refreshTimer);
   contentRequest?.abort();
@@ -260,14 +277,6 @@ onUnmounted(() => {
                   <footer>{{ verse.ref }}</footer>
                 </blockquote>
               </template>
-              <template v-else-if="slide.id === 'gallery'">
-                <p v-if="!photo" class="slide-description">Foto kegiatan belum tersedia.</p>
-                <template v-else>
-                  <p class="slide-description">{{ photo.caption }}</p>
-                  <p v-if="photo.date" class="photo-date">{{ dateFormat.format(new Date(photo.date)) }}</p>
-                  <p v-if="failedImage === slideImage" class="photo-date">Foto tidak dapat ditampilkan.</p>
-                </template>
-              </template>
               <p v-else class="slide-description">{{ slide.description }}</p>
             </div>
             <div class="slide-visual" :class="{ 'slide-visual--photo': slideImage && failedImage !== slideImage }">
@@ -275,7 +284,7 @@ onUnmounted(() => {
                 v-if="slideImage && failedImage !== slideImage"
                 :key="slideImage"
                 :src="slideImage"
-                :alt="image?.alt || (slide.id === 'gallery' ? photo.caption : '')"
+                :alt="image?.alt || ''"
                 @error="failedImage = slideImage"
               />
               <component :is="slide.icon" v-else class="slide-emblem" weight="duotone" aria-hidden="true" />
@@ -293,14 +302,6 @@ onUnmounted(() => {
           <span class="slide-dots" :aria-label="`Slide ${activeIndex + 1} dari ${slides.length}`" role="img">
             <span v-for="(_, index) in slides" :key="index" :class="{ current: activeIndex === index }"></span>
           </span>
-          <button
-            v-if="slide.id === 'gallery' && photos.length > 1"
-            class="photo-next"
-            type="button"
-            @click="rotatePhoto(); scheduleRotation()"
-          >
-            Foto berikutnya <PhCaretRight aria-hidden="true" />
-          </button>
           <button class="rotation-button" type="button" :aria-label="paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'" @click="paused = !paused">
             <PhPlay v-if="paused" weight="fill" aria-hidden="true" />
             <PhPause v-else weight="fill" aria-hidden="true" />
@@ -344,10 +345,19 @@ onUnmounted(() => {
 
     <footer class="footer">
       <PhMosque weight="fill" aria-hidden="true" />
-      <p>{{ site.footer }}</p>
-      <span v-if="site.sampleData ?? SITE.sampleData" class="sample-label">{{ site.sampleLabel }}</span>
+      <div class="footer-ticker"><div class="footer-track"><p>{{ site.footer }}</p><p aria-hidden="true">{{ site.footer }}</p></div></div>
     </footer>
   </div>
+  <Transition name="gallery-fade">
+  <section v-if="galleryVisible" class="gallery-screen" :aria-label="gallery.title || 'Galeri Kegiatan'">
+    <Transition name="photo-fade">
+      <img v-if="galleryImage && failedGalleryImage !== galleryImage" :key="galleryImage" class="gallery-image" :src="galleryImage" :alt="photo?.image?.alt || photo?.caption || 'Foto kegiatan masjid'" @error="failedGalleryImage = galleryImage" />
+      <div v-else class="gallery-empty"><PhImages aria-hidden="true" /><p>{{ photo ? 'Foto tidak dapat ditampilkan.' : 'Foto kegiatan belum tersedia.' }}</p></div>
+    </Transition>
+    <div class="gallery-caption"><h2>{{ gallery.title || 'Galeri Kegiatan' }}</h2><p v-if="photo?.caption">{{ photo.caption }}</p></div>
+    <footer class="footer gallery-footer"><PhMosque weight="fill" aria-hidden="true" /><div class="footer-ticker"><div class="footer-track"><p>{{ site.footer }}</p><p aria-hidden="true">{{ site.footer }}</p></div></div></footer>
+  </section>
+  </Transition>
 </template>
 
 <style src="./dashboard.css"></style>

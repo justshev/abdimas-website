@@ -289,14 +289,30 @@ svg { flex-shrink: 0; }
   align-items: center;
   flex-wrap: wrap;
   gap: calc(12 * var(--u));
-  padding: calc(12 * var(--u)) calc(25 * var(--u));
+  padding: calc(12 * var(--u)) 0 calc(12 * var(--u)) calc(25 * var(--u));
   border-top: 1px solid #9e9853;
   background: linear-gradient(100deg, #09472d, #073724);
   color: #fffdf3;
 }
 .footer svg { width: calc(38 * var(--u)); height: calc(38 * var(--u)); color: var(--gold); }
 .footer p { font-size: calc(17 * var(--u)); line-height: 1.4; font-weight: 600; }
-.sample-label { padding: calc(4 * var(--u)) calc(10 * var(--u)); border: 1px solid #9dba9c; border-radius: 4em; color: #ffefbd; font-size: calc(12.5 * var(--u)); font-weight: 700; }
+.footer-ticker { flex: 1; min-width: 0; overflow: hidden; }
+.footer-track { display: flex; width: max-content; min-width: 200%; animation: ticker-right 24s linear infinite; }
+.footer-track p { flex: 1 0 50%; padding-inline: 2em; white-space: nowrap; }
+@keyframes ticker-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.gallery-screen { position: fixed; z-index: 10; inset: 0; display: flex; flex-direction: column; background: #073524; color: #fff; }
+.gallery-fade-enter-active { transition: opacity 800ms cubic-bezier(.25, 1, .5, 1); }
+.gallery-fade-leave-active { transition: opacity 600ms cubic-bezier(.25, 1, .5, 1); }
+.gallery-fade-enter-from, .gallery-fade-leave-to { opacity: 0; }
+.photo-fade-enter-active, .photo-fade-leave-active { transition: opacity 700ms ease-in-out; }
+.photo-fade-enter-from, .photo-fade-leave-to { opacity: 0; }
+.gallery-image { position: absolute; inset: 0 0 62px; width: 100%; height: calc(100% - 62px); object-fit: contain; }
+.gallery-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; font-size: clamp(18px, 2vw, 30px); }
+.gallery-empty svg { width: 80px; height: 80px; color: var(--gold); }
+.gallery-caption { position: absolute; left: 0; right: 0; bottom: 62px; padding: 60px 4vw 24px; background: linear-gradient(transparent, #06291edb); }
+.gallery-caption h2 { font-size: clamp(24px, 3vw, 48px); }
+.gallery-caption p { font-size: clamp(16px, 1.5vw, 24px); }
+.gallery-footer { position: relative; margin-top: auto; min-height: 62px; flex-wrap: nowrap; }
 
 @media (min-width: 760px) {
   .info-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -345,7 +361,7 @@ svg { flex-shrink: 0; }
   .info-panel { min-height: calc(340 * var(--u)); }
   .panel-list { align-content: stretch; }
   .finances { grid-column: auto; }
-  .footer { position: relative; isolation: isolate; min-height: calc(62 * var(--u)); padding-right: calc(318 * var(--u)); }
+  .footer { position: relative; isolation: isolate; min-height: calc(62 * var(--u)); }
   .footer::after {
     content: '';
     position: absolute;
@@ -356,7 +372,6 @@ svg { flex-shrink: 0; }
     height: calc(90 * var(--u));
     background: url('/siluet-masjid.svg') no-repeat bottom right / contain;
   }
-  .sample-label { margin-left: auto; }
 }
 
 @media (max-width: 1099px) {
@@ -414,8 +429,8 @@ svg { flex-shrink: 0; }
   .panel-heading svg { width: 35px; height: 35px; }
   .panel-row { font-size: 14px; }
   .finances .panel-row dd { font-size: 18px; }
-  .footer { padding: 12px; }
-  .footer p { flex: 1 1 220px; font-size: 14px; }
+  .footer { padding: 12px 0 12px 12px; }
+  .footer p { font-size: 14px; }
 }
 
 @media (max-width: 355px) {
@@ -424,4 +439,6 @@ svg { flex-shrink: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .slide-copy { animation: none; }
+  .footer-track { animation: none; }
+  .gallery-fade-enter-active, .gallery-fade-leave-active, .photo-fade-enter-active, .photo-fade-leave-active { transition: none; }
 }
