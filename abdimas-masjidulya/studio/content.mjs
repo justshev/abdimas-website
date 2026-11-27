@@ -31,3 +31,7 @@ export const dashboardQuery = `{
     "qrCode": qrCode{"src": asset->url, alt}
   }
 }`
+
+export const dashboardUrl = new URL(`https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}`)
+dashboardUrl.searchParams.set('query', dashboardQuery)
+dashboardUrl.searchParams.set('perspective', 'published')

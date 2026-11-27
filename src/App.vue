@@ -391,7 +391,6 @@ onUnmounted(() => {
       <img v-if="galleryImage && failedGalleryImage !== galleryImage" :key="galleryImage" class="gallery-image" :src="galleryImage" :alt="photo?.image?.alt || photo?.caption || 'Foto kegiatan masjid'" @error="failedGalleryImage = galleryImage" />
       <div v-else class="gallery-empty"><PhImages aria-hidden="true" /><p>{{ photo ? 'Foto tidak dapat ditampilkan.' : 'Foto kegiatan belum tersedia.' }}</p></div>
     </Transition>
-    <div class="gallery-caption"><h2>{{ gallery.title || 'Galeri Kegiatan' }}</h2><p v-if="photo?.caption">{{ photo.caption }}</p></div>
     <footer class="footer gallery-footer"><PhMosque weight="fill" aria-hidden="true" /><div class="footer-ticker"><div class="footer-track"><p>{{ site.footer }}</p><p aria-hidden="true">{{ site.footer }}</p></div></div></footer>
   </section>
   </Transition>

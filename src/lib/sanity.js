@@ -1,11 +1,8 @@
-import { apiVersion, dashboardQuery, dataset, projectId } from '../../abdimas-masjidulya/studio/content.mjs';
-
-const dashboardUrl = new URL(`https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}`);
-dashboardUrl.searchParams.set('query', dashboardQuery);
-dashboardUrl.searchParams.set('perspective', 'published');
+import { dashboardUrl, dataset, projectId } from '../../abdimas-masjidulya/studio/content.mjs';
 
 export async function readDashboardContent(signal) {
-  const response = await fetch(dashboardUrl, { signal });
+  const url = import.meta.env.DEV ? '/__sanity-dashboard' : dashboardUrl;
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`Sanity query failed (${response.status})`);
   const { result } = await response.json();
   if (!result || typeof result !== 'object' || Array.isArray(result)) {

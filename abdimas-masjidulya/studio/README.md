@@ -23,6 +23,9 @@ Buka Studio di <http://localhost:3333> dan masuk dengan akun Sanity yang memilik
 | Layanan, Program, dan Donasi | Ambulance, wakaf, qurban, donasi, foto program, dan nominal donasi |
 | Galeri Kegiatan | Judul, foto, keterangan, dan tanggal kegiatan |
 | Ayat Hari Ini | Ayat rotasi dan ayat khusus berdasarkan tanggal WIB |
+| Donasi QRIS | Judul panel dan gambar QRIS donasi |
+
+Untuk mengganti QRIS, pilih **Konten Dashboard → Donasi QRIS**. Pada **Gambar Kode QRIS**, klik **Upload** dan pilih gambar resmi masjid dalam format PNG, JPEG, atau WebP. Klik **Publish**. Dashboard yang sedang terbuka mengambil pembaruan saat pengecekan berikutnya. Muat ulang dashboard untuk langsung memintanya kembali.
 
 Jalankan `npm run dev` dari root repositori di terminal lain untuk membuka dashboard di <http://localhost:5173>. Dashboard mengambil konten publik saat dibuka dan mengecek pembaruan setiap menit. Jika Sanity tidak dapat diakses, layar mempertahankan konten terakhir yang berhasil dimuat atau memakai cadangan lokal saat pertama kali dibuka.
 

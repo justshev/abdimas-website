@@ -311,9 +311,6 @@ svg { flex-shrink: 0; }
 .gallery-image { position: absolute; inset: 0 0 62px; width: 100%; height: calc(100% - 62px); object-fit: contain; }
 .gallery-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; font-size: clamp(18px, 2vw, 30px); }
 .gallery-empty svg { width: 80px; height: 80px; color: var(--gold); }
-.gallery-caption { position: absolute; left: 0; right: 0; bottom: 62px; padding: 60px 4vw 24px; background: linear-gradient(transparent, #06291edb); }
-.gallery-caption h2 { font-size: clamp(24px, 3vw, 48px); }
-.gallery-caption p { font-size: clamp(16px, 1.5vw, 24px); }
 .gallery-footer { position: relative; margin-top: auto; min-height: 62px; flex-wrap: nowrap; }
 
 @media (min-width: 760px) {

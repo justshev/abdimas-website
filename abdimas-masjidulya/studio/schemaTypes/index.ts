@@ -270,8 +270,9 @@ export const documents = [
       requiredText('title', 'Judul bagian'),
       imageField(false, 'logo', 'Logo QRIS'),
       defineField({
-        ...imageField(false, 'qrCode', 'Kode QRIS'),
-        description: 'Unggah kode QRIS resmi yang sudah diuji dan dapat dipindai.',
+        ...imageField(false, 'qrCode', 'Gambar Kode QRIS'),
+        description: 'Klik Upload, pilih gambar QRIS resmi masjid, lalu klik Publish. Gunakan gambar utuh agar kode dapat dipindai.',
+        options: {accept: 'image/png,image/jpeg,image/webp'},
       }),
       defineField({
         name: 'description',
