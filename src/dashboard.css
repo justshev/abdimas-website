@@ -26,6 +26,7 @@ svg { flex-shrink: 0; }
 .dashboard {
   display: grid;
   grid-template-areas: 'masthead' 'schedule' 'main' 'footer';
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   overflow-wrap: anywhere;
   background: var(--ivory);
@@ -330,11 +331,12 @@ svg { flex-shrink: 0; }
   }
   .dashboard {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 1672px;
-    min-height: 940px;
-    transform: translate(-50%, -50%) scale(var(--dashboard-scale, 1));
+    top: 0;
+    left: 0;
+    width: var(--dashboard-width, 1672px);
+    min-height: var(--dashboard-height, 940px);
+    transform-origin: top left;
+    transform: scale(var(--dashboard-scale, 1));
     grid-template-areas: 'schedule masthead' 'schedule main' 'footer footer';
     grid-template-columns: minmax(0, 26.55%) minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
@@ -369,6 +371,7 @@ svg { flex-shrink: 0; }
   .schedule-heading { margin-bottom: calc(20 * var(--u)); }
   .main-content { display: flex; flex-direction: column; padding-inline: calc(4 * var(--u)) calc(10 * var(--u)); border-bottom-left-radius: calc(50 * var(--u)); }
   .carousel { margin-left: calc(-3 * var(--u)); }
+  .slide-emblem { max-width: calc(190 * var(--u)); }
   .info-panels { flex: 1; grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr) minmax(0, 1.12fr); }
   .info-panel { min-height: calc(340 * var(--u)); }
   .panel-list { align-content: stretch; }

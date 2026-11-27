@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, onUpdated, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import {
   PhAmbulance, PhBookOpen, PhCalendarDots, PhCaretLeft, PhCaretRight, PhClock,
   PhCoins, PhCow, PhHandHeart, PhImages, PhMapPin, PhMicrophone, PhMoney,
@@ -82,6 +82,7 @@ const galleryVisible = ref(false);
 const failedGalleryImage = ref(null);
 const qrisCode = computed(() => dashboardImageUrl(qris.value.qrCode, asset));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const landscape = window.matchMedia('(orientation: landscape)');
 const paused = ref(reducedMotion.matches);
 const dashboard = ref(null);
 let dashboardResizeObserver;
@@ -173,12 +174,22 @@ function refreshDashboard() {
 
 function fitDashboard() {
   const board = dashboard.value;
-  if (!board) return;
+  if (!board || !landscape.matches) return;
 
   const viewport = board.parentElement;
-  if (!board.offsetWidth || !board.offsetHeight) return;
+  const { clientWidth: width, clientHeight: height } = viewport;
+  if (!width || !height) return;
 
-  const scale = Math.min(viewport.clientWidth / board.offsetWidth, viewport.clientHeight / board.offsetHeight);
+  board.style.removeProperty('--dashboard-width');
+  board.style.removeProperty('--dashboard-height');
+
+  // Measure the content at the reference width, then give the grid all the
+  // space available at that scale so narrower or wider screens have no gaps.
+  const layoutHeight = parseFloat(getComputedStyle(board).height);
+  const scale = Math.min(width / board.offsetWidth, height / layoutHeight);
+
+  board.style.setProperty('--dashboard-width', `${width / scale}px`);
+  board.style.setProperty('--dashboard-height', `${height / scale}px`);
   board.style.setProperty('--dashboard-scale', scale);
 }
 
@@ -187,6 +198,7 @@ watch(dateKey, loadVerseOverrides);
 watch(() => site.value.pageTitle, (title) => { document.title = title; });
 watch(slideImage, () => { failedImage.value = null; });
 watch(galleryImage, () => { failedGalleryImage.value = null; });
+watch([content, slide, verse, dateKey, failedImage], fitDashboard, { flush: 'post' });
 watch(photos, (items) => {
   if (!items.length) photoIndex.value = -1;
   else if (photoIndex.value >= items.length) photoIndex.value = 0;
@@ -194,14 +206,13 @@ watch(photos, (items) => {
 
 onMounted(() => {
   fitDashboard();
+  document.fonts?.addEventListener('loadingdone', fitDashboard);
+  document.fonts?.ready.then(fitDashboard);
   if ('ResizeObserver' in window) {
     dashboardResizeObserver = new ResizeObserver(fitDashboard);
-    dashboardResizeObserver.observe(dashboard.value);
     dashboardResizeObserver.observe(dashboard.value.parentElement);
   } else {
     window.addEventListener('resize', fitDashboard);
-    document.fonts?.addEventListener('loadingdone', fitDashboard);
-    document.fonts?.ready.then(fitDashboard);
   }
   scheduleRotation();
   galleryTimer = setTimeout(showGallery, 30_000);
@@ -209,9 +220,6 @@ onMounted(() => {
   clockTimer = setInterval(() => (now.value = new Date()), 1000);
   refreshTimer = setInterval(refreshDashboard, 60_000);
   reducedMotion.addEventListener('change', onMotionChange);
-});
-onUpdated(() => {
-  if (!dashboardResizeObserver) fitDashboard();
 });
 onUnmounted(() => {
   dashboardResizeObserver?.disconnect();
