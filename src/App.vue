@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, onUpdated, ref, watch } from 'vue';
 import {
   PhAmbulance, PhBookOpen, PhCalendarDots, PhCaretLeft, PhCaretRight, PhClock,
   PhCoins, PhCow, PhHandHeart, PhImages, PhMapPin, PhMicrophone, PhMoney,
@@ -83,6 +83,8 @@ const failedGalleryImage = ref(null);
 const qrisCode = computed(() => dashboardImageUrl(qris.value.qrCode, asset));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const paused = ref(reducedMotion.matches);
+const dashboard = ref(null);
+let dashboardResizeObserver;
 let rotationTimer;
 let galleryTimer;
 let photoTimer;
@@ -169,6 +171,17 @@ function refreshDashboard() {
   loadVerseOverrides();
 }
 
+function fitDashboard() {
+  const board = dashboard.value;
+  if (!board) return;
+
+  const viewport = board.parentElement;
+  if (!board.offsetWidth || !board.offsetHeight) return;
+
+  const scale = Math.min(viewport.clientWidth / board.offsetWidth, viewport.clientHeight / board.offsetHeight);
+  board.style.setProperty('--dashboard-scale', scale);
+}
+
 watch(paused, scheduleRotation);
 watch(dateKey, loadVerseOverrides);
 watch(() => site.value.pageTitle, (title) => { document.title = title; });
@@ -180,6 +193,16 @@ watch(photos, (items) => {
 });
 
 onMounted(() => {
+  fitDashboard();
+  if ('ResizeObserver' in window) {
+    dashboardResizeObserver = new ResizeObserver(fitDashboard);
+    dashboardResizeObserver.observe(dashboard.value);
+    dashboardResizeObserver.observe(dashboard.value.parentElement);
+  } else {
+    window.addEventListener('resize', fitDashboard);
+    document.fonts?.addEventListener('loadingdone', fitDashboard);
+    document.fonts?.ready.then(fitDashboard);
+  }
   scheduleRotation();
   galleryTimer = setTimeout(showGallery, 30_000);
   refreshDashboard();
@@ -187,7 +210,13 @@ onMounted(() => {
   refreshTimer = setInterval(refreshDashboard, 60_000);
   reducedMotion.addEventListener('change', onMotionChange);
 });
+onUpdated(() => {
+  if (!dashboardResizeObserver) fitDashboard();
+});
 onUnmounted(() => {
+  dashboardResizeObserver?.disconnect();
+  window.removeEventListener('resize', fitDashboard);
+  document.fonts?.removeEventListener('loadingdone', fitDashboard);
   clearTimeout(rotationTimer);
   clearTimeout(galleryTimer);
   clearInterval(photoTimer);
@@ -200,7 +229,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="dashboard">
+  <div ref="dashboard" class="dashboard">
     <header class="masthead">
       <div class="identity">
         <img class="identity-mark" :src="asset('logo-masjid-transparan.png')" alt="Logo masjid" />
