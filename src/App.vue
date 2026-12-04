@@ -72,8 +72,8 @@ const slides = computed(() => Object.entries(slideIcons).map(([id, icon]) => ({
 
 const activeIndex = ref(slides.value.findIndex(({ id }) => id === 'carpet'));
 const slide = computed(() => slides.value[activeIndex.value]);
-const photoIndex = ref(-1);
-const photo = computed(() => photos.value[photoIndex.value] ?? photos.value[0]);
+const photoIndex = ref(0);
+const photo = computed(() => photos.value[photoIndex.value]);
 const failedImage = ref(null);
 const image = computed(() => slide.value.image);
 const slideImage = computed(() => dashboardImageUrl(image.value, asset));
@@ -88,15 +88,10 @@ const dashboard = ref(null);
 let dashboardResizeObserver;
 let rotationTimer;
 let galleryTimer;
-let photoTimer;
 let refreshTimer;
 let clockTimer;
 let contentRequest;
 let verseRequest;
-
-function rotatePhoto() {
-  if (photos.value.length) photoIndex.value = (photoIndex.value + 1) % photos.value.length;
-}
 
 function selectSlide(index) {
   const nextIndex = (index + slides.value.length) % slides.value.length;
@@ -105,14 +100,19 @@ function selectSlide(index) {
 }
 
 function showGallery() {
+  photoIndex.value = 0;
   galleryVisible.value = true;
-  rotatePhoto();
-  photoTimer = setInterval(rotatePhoto, 10_000);
-  galleryTimer = setTimeout(() => {
+  galleryTimer = setTimeout(advanceGallery, 10_000);
+}
+
+function advanceGallery() {
+  if (photoIndex.value + 1 < photos.value.length) {
+    photoIndex.value++;
+    galleryTimer = setTimeout(advanceGallery, 10_000);
+  } else {
     galleryVisible.value = false;
-    clearInterval(photoTimer);
     galleryTimer = setTimeout(showGallery, 30_000);
-  }, 30_000);
+  }
 }
 
 function scheduleRotation() {
@@ -199,10 +199,6 @@ watch(() => site.value.pageTitle, (title) => { document.title = title; });
 watch(slideImage, () => { failedImage.value = null; });
 watch(galleryImage, () => { failedGalleryImage.value = null; });
 watch([content, slide, verse, dateKey, failedImage], fitDashboard, { flush: 'post' });
-watch(photos, (items) => {
-  if (!items.length) photoIndex.value = -1;
-  else if (photoIndex.value >= items.length) photoIndex.value = 0;
-});
 
 onMounted(() => {
   fitDashboard();
@@ -227,7 +223,6 @@ onUnmounted(() => {
   document.fonts?.removeEventListener('loadingdone', fitDashboard);
   clearTimeout(rotationTimer);
   clearTimeout(galleryTimer);
-  clearInterval(photoTimer);
   clearInterval(clockTimer);
   clearInterval(refreshTimer);
   contentRequest?.abort();
@@ -387,10 +382,12 @@ onUnmounted(() => {
   </div>
   <Transition name="gallery-fade">
   <section v-if="galleryVisible" class="gallery-screen" :aria-label="gallery.title || 'Galeri Kegiatan'">
-    <Transition name="photo-fade">
-      <img v-if="galleryImage && failedGalleryImage !== galleryImage" :key="galleryImage" class="gallery-image" :src="galleryImage" :alt="photo?.image?.alt || photo?.caption || 'Foto kegiatan masjid'" @error="failedGalleryImage = galleryImage" />
-      <div v-else class="gallery-empty"><PhImages aria-hidden="true" /><p>{{ photo ? 'Foto tidak dapat ditampilkan.' : 'Foto kegiatan belum tersedia.' }}</p></div>
-    </Transition>
+    <div class="gallery-stage">
+      <Transition name="photo-fade">
+        <img v-if="galleryImage && failedGalleryImage !== galleryImage" :key="galleryImage" class="gallery-image" :src="galleryImage" :alt="photo?.image?.alt || photo?.caption || 'Foto kegiatan masjid'" @error="failedGalleryImage = $event.target.getAttribute('src')" />
+        <div v-else class="gallery-empty"><PhImages aria-hidden="true" /><p>{{ photos.length ? 'Foto tidak dapat ditampilkan.' : 'Foto kegiatan belum tersedia.' }}</p></div>
+      </Transition>
+    </div>
     <footer class="footer gallery-footer"><PhMosque weight="fill" aria-hidden="true" /><div class="footer-ticker"><div class="footer-track"><p>{{ site.footer }}</p><p aria-hidden="true">{{ site.footer }}</p></div></div></footer>
   </section>
   </Transition>
